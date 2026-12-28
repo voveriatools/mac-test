@@ -15,7 +15,10 @@ jobs:
         run: |
           sudo sysadminctl -addUser vncuser -fullName "VNC User" -password "${{ secrets.VM_PASSWORD }}" -admin
           sudo createhomedir -c -u vncuser > /dev/null
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -allowAccessFor -allUsers -privs -all -restart -agent
+          sudo dseditgroup -o create -q com.apple.access_screensharing || true
+          sudo dseditgroup -o edit -a vncuser -t user com.apple.access_screensharing
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -configure -allowAccessFor -specifiedUsers
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -users vncuser -access -on -privs -all -restart -agent
           sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist || true
 
       - name: Start VNC Tunnel
