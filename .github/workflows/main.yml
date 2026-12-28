@@ -5,7 +5,7 @@ on:
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 65
+    timeout-minutes: 360
 
     steps:
       - name: Install Cloudflare Tunnel
@@ -13,7 +13,8 @@ jobs:
 
       - name: Enable macOS Screen Sharing
         run: |
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw "${{ secrets.VM_PASSWORD }}" -restart -agent -privs -all
+          sudo sysadminctl -resetPasswordFor runner -newPassword "${{ secrets.VM_PASSWORD }}"
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -users runner -privs -all -restart -agent
           sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist || true
 
       - name: Start VNC Tunnel
