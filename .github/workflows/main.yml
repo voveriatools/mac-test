@@ -1,20 +1,36 @@
-name: macOS 13+ VM
+name: DICloak Linux Desktop
 on:
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: macos-26-intel
+    runs-on: ubuntu-latest
     timeout-minutes: 360
 
     steps:
-      - name: Install & Start RustDesk
+      - name: Start Desktop + noVNC + Cloudflare Tunnel
         run: |
-          brew install --cask rustdesk
-          open /Applications/RustDesk.app
-          sleep 15
-          echo "=== YOUR RUSTDESK CONFIG & ID ==="
-          find "$HOME/Library" -iname "*rustdesk*" -maxdepth 4 2>/dev/null || true
-          find "$HOME/Library" -name "*.toml" -exec grep -H "" {} + 2>/dev/null || true
-          sleep 21600
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xfce4 xfce4-goodies novnc websockify x11vnc xvfb curl
+          curl -L https://github.com -o /tmp/cloudflared
+          chmod +x /tmp/cloudflared
+          sudo mv /tmp/cloudflared /usr/local/bin/cloudflared
 
+          export DISPLAY=:1
+          Xvfb :1 -screen 0 1440x900x24 &
+          sleep 2
+          startxfce4 &
+          x11vnc -display :1 -nopw -forever -shared -rfbport 5900 &
+          websockify --web=/usr/share/novnc/ 6080 localhost:5900 &
+
+          nohup cloudflared tunnel --url http://localhost:6080 > /tmp/cf.log 2>&1 &
+          for i in $(seq 1 15); do
+            URL=$(grep -o 'https://[-a-z0-9]*\.trycloudflare\.com' /tmp/cf.log | head -n 1)
+            if [ -n "$URL" ]; then
+              echo "=== OPEN THIS URL IN YOUR BROWSER ==="
+              echo "${URL}/vnc.html?autoconnect=true"
+              break
+            fi
+            sleep 2
+          done
+          sleep 21600
