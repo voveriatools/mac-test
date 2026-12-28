@@ -11,10 +11,11 @@ jobs:
       - name: Install & Start RustDesk
         run: |
           brew install --cask rustdesk
-          /Applications/RustDesk.app/Contents/MacOS/RustDesk --password "${{ secrets.VM_PASSWORD }}"
           open -a RustDesk
-          sleep 12
+          sleep 15
           echo "=== YOUR RUSTDESK CONFIG & ID ==="
-          find "$HOME/Library/Preferences" -name "RustDesk*.toml" -exec grep -H "id =" {} + 2>/dev/null || true
+          find "$HOME/Library" -iname "*rustdesk*" -maxdepth 4 2>/dev/null || true
+          find "$HOME/Library" -name "*.toml" -exec grep -H "id" {} + 2>/dev/null || true
           sleep 21600
+
 
