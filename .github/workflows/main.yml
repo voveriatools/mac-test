@@ -11,10 +11,10 @@ jobs:
       - name: Install & Start RustDesk
         run: |
           brew install --cask rustdesk
-          sudo /Applications/RustDesk.app/Contents/MacOS/RustDesk --install-service
           open -a RustDesk
-          sleep 10
-          sudo /Applications/RustDesk.app/Contents/MacOS/RustDesk --password "${{ secrets.VM_PASSWORD }}"
+          sleep 8
           echo "=== YOUR RUSTDESK ID IS BELOW ==="
           /Applications/RustDesk.app/Contents/MacOS/RustDesk --get-id
+          sudo /Applications/RustDesk.app/Contents/MacOS/RustDesk --password "${{ secrets.VM_PASSWORD }}"
+          sudo nohup /Applications/RustDesk.app/Contents/MacOS/RustDesk --service > /dev/null 2>&1 &
           sleep 21600
