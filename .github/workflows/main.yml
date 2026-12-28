@@ -4,7 +4,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-13
     timeout-minutes: 360
 
     steps:
