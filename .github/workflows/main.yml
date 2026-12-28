@@ -8,16 +8,13 @@ jobs:
     timeout-minutes: 65
 
     steps:
-      - name: Install ngrok
-        run: brew install ngrok
+      - name: Install Cloudflare Tunnel
+        run: brew install cloudflared
 
-      - name: Enable macOS Screen Sharing & Set Password
+      - name: Enable macOS Screen Sharing
         run: |
-          sudo sysadminctl -resetPasswordFor runner -newPassword "${{ secrets.VM_PASSWORD }}"
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw "${{ secrets.VM_PASSWORD }}" -restart -agent -privs -all
           sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist || true
 
       - name: Start VNC Tunnel
-        run: |
-          ngrok config add-authtoken "${{ secrets.NGROK_AUTH_TOKEN }}"
-          ngrok tcp 5900 --log=stdout
+        run: cloudflared tunnel --url tcp://localhost:5900
