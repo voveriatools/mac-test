@@ -11,11 +11,12 @@ jobs:
       - name: Install Cloudflare Tunnel
         run: brew install cloudflared
 
-      - name: Enable macOS Screen Sharing
+      - name: Create VNC User & Enable Screen Sharing
         run: |
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw "${{ secrets.VM_PASSWORD }}" -restart -agent -privs -all
+          sudo sysadminctl -addUser vncuser -fullName "VNC User" -password "${{ secrets.VM_PASSWORD }}" -admin
+          sudo createhomedir -c -u vncuser > /dev/null
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -users vncuser -privs -all -restart -agent
           sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist || true
-          nc -z -v -w 5 localhost 5900
 
       - name: Start VNC Tunnel
-        run: cloudflared tunnel --url tcp://localhost:5900
+        run: cloudflared tunnel --protocol http2 --url tcp://localhost:5900
