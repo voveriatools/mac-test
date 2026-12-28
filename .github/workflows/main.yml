@@ -8,18 +8,12 @@ jobs:
     timeout-minutes: 360
 
     steps:
-      - name: Install Cloudflare Tunnel
-        run: brew install cloudflared
-
-      - name: Create VNC User & Enable Screen Sharing
+      - name: Install & Start RustDesk
         run: |
-          sudo sysadminctl -addUser vncuser -fullName "VNC User" -password "${{ secrets.VM_PASSWORD }}" -admin
-          sudo createhomedir -c -u vncuser > /dev/null
-          sudo dseditgroup -o create -q com.apple.access_screensharing || true
-          sudo dseditgroup -o edit -a vncuser -t user com.apple.access_screensharing
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -configure -allowAccessFor -specifiedUsers
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -users vncuser -access -on -privs -all -restart -agent
-          sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist || true
-
-      - name: Start VNC Tunnel
-        run: cloudflared tunnel --protocol http2 --url tcp://localhost:5900
+          brew install --cask rustdesk
+          sudo /Applications/RustDesk.app/Contents/MacOS/RustDesk --install-service
+          sleep 5
+          sudo /Applications/RustDesk.app/Contents/MacOS/RustDesk --password "${{ secrets.VM_PASSWORD }}"
+          echo "=== YOUR RUSTDESK ID IS BELOW ==="
+          /Applications/RustDesk.app/Contents/MacOS/RustDesk --get-id
+          sleep 21600
