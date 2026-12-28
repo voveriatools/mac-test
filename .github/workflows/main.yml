@@ -8,14 +8,15 @@ jobs:
     timeout-minutes: 360
 
     steps:
-      - name: Install Cloudflare Tunnel
-        run: brew install cloudflared
+      - name: Install Bore Tunnel
+        run: brew install bore-cli
 
       - name: Enable macOS Screen Sharing
         run: |
           sudo sysadminctl -resetPasswordFor runner -newPassword "${{ secrets.VM_PASSWORD }}"
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -users runner -privs -all -restart -agent
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -users runner -privs -all -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw "${{ secrets.VM_PASSWORD }}" -restart -agent
           sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist || true
+          nc -z -v -w 5 localhost 5900
 
       - name: Start VNC Tunnel
-        run: cloudflared tunnel --url tcp://localhost:5900
+        run: bore local 5900 --to bore.pub
