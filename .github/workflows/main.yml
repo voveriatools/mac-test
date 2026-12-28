@@ -13,7 +13,7 @@ jobs:
 
       - name: Enable macOS Screen Sharing & Set Password
         run: |
-          sudo dscl . -passwd /Users/runner "${{ secrets.VM_PASSWORD }}"
+          sudo sysadminctl -resetPasswordFor runner -newPassword "${{ secrets.VM_PASSWORD }}"
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw "${{ secrets.VM_PASSWORD }}" -restart -agent -privs -all
           sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist || true
 
